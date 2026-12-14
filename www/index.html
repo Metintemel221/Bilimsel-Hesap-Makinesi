@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Bilimsel Hesap Makinesi</title>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at top left, #1e293b, #0f172a);
+      --panel-bg: rgba(30, 41, 59, 0.72);
+      --card-bg: rgba(15, 23, 42, 0.65);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --btn-bg: rgba(51, 65, 85, 0.65);
+      --btn-hover: rgba(71, 85, 105, 0.9);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --op-bg: rgba(99, 102, 241, 0.22);
+      --danger: rgba(239, 68, 68, 0.25);
+      --danger-text: #fca5a5;
+    }
+
+    body.theme-light {
+      --bg-grad: radial-gradient(circle at top left, #e2e8f0, #cbd5e1);
+      --panel-bg: rgba(255, 255, 255, 0.85);
+      --card-bg: rgba(241, 245, 249, 0.9);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --btn-bg: #e2e8f0;
+      --btn-hover: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --op-bg: rgba(79, 70, 229, 0.15);
+      --danger: rgba(239, 68, 68, 0.15);
+      --danger-text: #dc2626;
+    }
+
+    body.theme-neon {
+      --bg-grad: radial-gradient(circle at top left, #090d16, #020617);
+      --panel-bg: rgba(9, 13, 22, 0.85);
+      --card-bg: rgba(2, 6, 23, 0.9);
+      --border: rgba(34, 211, 238, 0.3);
+      --text: #ecfeff;
+      --muted: #67e8f9;
+      --btn-bg: rgba(15, 23, 42, 0.9);
+      --btn-hover: rgba(34, 211, 238, 0.2);
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --op-bg: rgba(217, 70, 239, 0.22);
+      --danger: rgba(244, 63, 94, 0.25);
+      --danger-text: #fda4af;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg-grad);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      max-width: 868px;
+      max-height: 718px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover { background: var(--btn-hover); }
+    .icon-btn.pinned {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+    .view.active {
+      display: flex;
+      gap: 14px;
+    }
+
+    /* Calculator View */
+    .calc-main {
+      flex: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .display-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+      position: relative;
+    }
+
+    .expr-line {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 60px;
+    }
+
+    .result-line {
+      font-size: 32px;
+      font-weight: 700;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .keypad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s;
+    }
+
+    .key:hover { background: var(--btn-hover); }
+    .key:active { transform: scale(0.96); }
+    .key.sci { font-size: 13px; color: var(--muted); }
+    .key.op { background: var(--op-bg); color: var(--text); }
+    .key.danger { background: var(--danger); color: var(--danger-text); }
+    .key.eq {
+      grid-column: span 2;
+      background: var(--accent);
+      color: #fff;
+      font-size: 18px;
+    }
+    .key.eq:hover { background: var(--accent-hover); }
+
+    /* History Sidebar */
+    .history-panel {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .clear-hist {
+      background: none;
+      border: none;
+      color: var(--danger-text);
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .hist-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hist-item {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .hist-item:hover { border-color: var(--accent); }
+    .hist-expr { font-size: 12px; color: var(--muted); }
+    .hist-res { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    /* Graph Plotter View */
+    .graph-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .graph-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .graph-input {
+      flex: 1;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: Consolas, monospace;
+      user-select: text;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #graphCanvas {
+      flex: 1;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    /* Converter View */
+    .conv-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .conv-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .conv-card h3 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .conv-input, .conv-select {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: Consolas, monospace;
+      user-select: text;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('calc', this)">🧮 Hesap Makinesi</button>
+        <button class="tab-btn" onclick="switchTab('graph', this)">📈 Grafik Çizici f(x)</button>
+        <button class="tab-btn" onclick="switchTab('conv', this)">🔄 Programcı & Birim</button>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" onclick="cycleTheme()" id="themeBtn">🎨 Tema: Koyu</button>
+        <button class="icon-btn" onclick="togglePin()" id="pinBtn">📌 Üstte Tut</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: SCIENTIFIC CALCULATOR -->
+    <div id="view-calc" class="view active">
+      <div class="calc-main">
+        <div class="calc-header">
+          <span>BİLİMSEL HESAP MAKİNESİ</span>
+          <button class="mode-badge" id="angleBtn" onclick="toggleAngle()">Mod: DEG (°)</button>
+        </div>
+
+        <div class="display-box">
+          <button class="copy-btn" onclick="copyResult()" id="copyBtn">📋 Kopyala</button>
+          <div class="expr-line" id="exprDisplay"></div>
+          <div class="result-line" id="mainDisplay">0</div>
+        </div>
+
+        <div class="keypad">
+          <button class="key sci" onclick="appendFunc('sin(')">sin</button>
+          <button class="key sci" onclick="appendFunc('cos(')">cos</button>
+          <button class="key sci" onclick="appendFunc('tan(')">tan</button>
+          <button class="key danger" onclick="clearAll()">AC</button>
+          <button class="key danger" onclick="backspace()">⌫</button>
+
+          <button class="key sci" onclick="appendFunc('log(')">log</button>
+          <button class="key sci" onclick="appendFunc('ln(')">ln</button>
+          <button class="key sci" onclick="appendVal('(')">(</button>
+          <button class="key sci" onclick="appendVal(')')">)</button>
+          <button class="key op" onclick="appendVal('/')">÷</button>
+
+          <button class="key sci" onclick="appendFunc('sqrt(')">√</button>
+          <button class="key" onclick="appendVal('7')">7</button>
+          <button class="key" onclick="appendVal('8')">8</button>
+          <button class="key" onclick="appendVal('9')">9</button>
+          <button class="key op" onclick="appendVal('*')">×</button>
+
+          <button class="key sci" onclick="appendVal('^')">xʸ</button>
+          <button class="key" onclick="appendVal('4')">4</button>
+          <button class="key" onclick="appendVal('5')">5</button>
+          <button class="key" onclick="appendVal('6')">6</button>
+          <button class="key op" onclick="appendVal('-')">−</button>
+
+          <button class="key sci" onclick="appendVal('π')">π</button>
+          <button class="key" onclick="appendVal('1')">1</button>
+          <button class="key" onclick="appendVal('2')">2</button>
+          <button class="key" onclick="appendVal('3')">3</button>
+          <button class="key op" onclick="appendVal('+')">+</button>
+
+          <button class="key sci" onclick="appendVal('e')">e</button>
+          <button class="key" onclick="appendVal('0')">0</button>
+          <button class="key" onclick="appendVal('.')">.</button>
+          <button class="key eq" onclick="calculate()">=</button>
+        </div>
+      </div>
+
+      <div class="history-panel">
+        <div class="hist-head">
+          <span>İşlem Geçmişi</span>
+          <button class="clear-hist" onclick="clearHistory()">Temizle</button>
+        </div>
+        <div class="hist-list" id="histList">
+          <div style="color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px;">
+            Henüz işlem yapılmadı
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: FUNCTION GRAPH PLOTTER -->
+    <div id="view-graph" class="view">
+      <div class="graph-container">
+        <div class="graph-toolbar">
+          <span style="font-weight: 700; font-size: 14px;">f(x) =</span>
+          <input type="text" id="funcInput" class="graph-input" value="sin(x) * 2" placeholder="Örn: x^2 - 4, sin(x), cos(x) + x/2" onkeydown="if(event.key==='Enter') drawGraph()" />
+          <button class="tab-btn active" onclick="drawGraph()">Çiz</button>
+          <button class="icon-btn" onclick="zoomGraph(1.25)">➕</button>
+          <button class="icon-btn" onclick="zoomGraph(0.8)">➖</button>
+          <button class="icon-btn" onclick="resetZoom()">Sıfırla</button>
+        </div>
+        <div class="preset-chips">
+          <span style="font-size: 12px; color: var(--muted); align-self: center;">Hızlı Örnekler:</span>
+          <button class="chip" onclick="setPreset('sin(x) * 2')">sin(x) * 2</button>
+          <button class="chip" onclick="setPreset('x^2 - 4')">x² - 4</button>
+          <button class="chip" onclick="setPreset('x^3 - 3*x')">x³ - 3x</button>
+          <button class="chip" onclick="setPreset('cos(x) * x')">cos(x) · x</button>
+          <button class="chip" onclick="setPreset('sqrt(abs(x)) * 2')">√|x| · 2</button>
+        </div>
+        <canvas id="graphCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- VIEW 3: PROGRAMMER & UNIT CONVERTER -->
+    <div id="view-conv" class="view">
+      <div class="conv-grid">
+        <!-- Programmer Base Converter -->
+        <div class="conv-card">
+          <h3>💻 Programcı Sayı Tabanı Dönüştürücü</h3>
+          <div class="field-group">
+            <label>DEC (10'luk Sistem)</label>
+            <input type="text" id="baseDec" class="conv-input" value="255" oninput="convertBase('dec')" />
+          </div>
+          <div class="field-group">
+            <label>HEX (16'lık Sistem)</label>
+            <input type="text" id="baseHex" class="conv-input" value="FF" oninput="convertBase('hex')" />
+          </div>
+          <div class="field-group">
+            <label>BIN (2'lik İkili Sistem)</label>
+            <input type="text" id="baseBin" class="conv-input" value="11111111" oninput="convertBase('bin')" />
+          </div>
+          <div class="field-group">
+            <label>OCT (8'lik Sistem)</label>
+            <input type="text" id="baseOct" class="conv-input" value="377" oninput="convertBase('oct')" />
+          </div>
+        </div>
+
+        <!-- Unit Converter -->
+        <div class="conv-card">
+          <h3>📐 Mühendislik Birim Dönüştürücü</h3>
+          <div class="field-group">
+            <label>Kategori</label>
+            <select id="unitCat" class="conv-select" onchange="updateUnits()">
+              <option value="length">Uzunluk (Metre / Km / İnç / Fit)</option>
+              <option value="weight">Ağırlık (Kg / Gram / Pound)</option>
+              <option value="temp">Sıcaklık (°C / °F / Kelvin)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Değer Girin</label>
+            <input type="number" id="unitVal" class="conv-input" value="100" oninput="calcUnit()" />
+          </div>
+          <div class="field-group">
+            <label>Kaynak Birim → Hedef Birim</label>
+            <div style="display: flex; gap: 8px;">
+              <select id="unitFrom" class="conv-select" style="flex:1;" onchange="calcUnit()"></select>
+              <select id="unitTo" class="conv-select" style="flex:1;" onchange="calcUnit()"></select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Sonuç</label>
+            <input type="text" id="unitResult" class="conv-input" readonly style="font-weight: 700; color: var(--accent);" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ipcRenderer = null;
+    try { ipcRenderer = require('electron').ipcRenderer; } catch (e) {}
+
+    // --- Navigation & Window Controls ---
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + tabId).classList.add('active');
+      if (tabId === 'graph') setTimeout(drawGraph, 30);
+    }
+
+    const themes = [
+      { cls: '', label: '🎨 Tema: Koyu' },
+      { cls: 'theme-light', label: '☀️ Tema: Açık' },
+      { cls: 'theme-neon', label: '⚡ Tema: Neon' }
+    ];
+    let themeIdx = 0;
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.body.className = themes[themeIdx].cls;
+      document.getElementById('themeBtn').textContent = themes[themeIdx].label;
+      if (document.getElementById('view-graph').classList.contains('active')) drawGraph();
+    }
+
+    let isPinned = false;
+    function togglePin() {
+      isPinned = !isPinned;
+      const btn = document.getElementById('pinBtn');
+      btn.classList.toggle('pinned', isPinned);
+      btn.textContent = isPinned ? '📌 Sabitlendi' : '📌 Üstte Tut';
+      if (ipcRenderer) ipcRenderer.send('toggle-pin', isPinned);
+    }
+
+    // --- Scientific Calculator Logic ---
+    let currentExpr = '';
+    let isDeg = true;
+    let history = [];
+
+    const mainDisplay = document.getElementById('mainDisplay');
+    const exprDisplay = document.getElementById('exprDisplay');
+
+    function toggleAngle() {
+      isDeg = !isDeg;
+      document.getElementById('angleBtn').textContent = isDeg ? 'Mod: DEG (°)' : 'Mod: RAD (r)';
+    }
+
+    function appendVal(val) {
+      if (mainDisplay.textContent === 'Hata') currentExpr = '';
+      currentExpr += val;
+      mainDisplay.textContent = currentExpr;
+    }
+
+    function appendFunc(fn) {
+      if (mainDisplay.textContent === 'Hata') currentExpr = '';
+      currentExpr += fn;
+      mainDisplay.textContent = currentExpr;
+    }
+
+    function clearAll() {
+      currentExpr = '';
+      exprDisplay.textContent = '';
+      mainDisplay.textContent = '0';
+    }
+
+    function backspace() {
+      currentExpr = currentExpr.slice(0, -1);
+      mainDisplay.textContent = currentExpr || '0';
+    }
+
+    function copyResult() {
+      navigator.clipboard.writeText(mainDisplay.textContent);
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✅ Kopyalandı';
+      setTimeout(() => btn.textContent = '📋 Kopyala', 1200);
+    }
+
+    function evalMath(raw) {
+      const toRad = x => isDeg ? (x * Math.PI / 180) : x;
+      const sin = x => Math.sin(toRad(x));
+      const cos = x => Math.cos(toRad(x));
+      const tan = x => Math.tan(toRad(x));
+      const log = x => Math.log10(x);
+      const ln = x => Math.log(x);
+      const sqrt = x => Math.sqrt(x);
+
+      let parsed = raw
+        .replace(/π/g, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E')
+        .replace(/\^/g, '**');
+
+      return Function('sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'return ' + parsed)(sin, cos, tan, log, ln, sqrt);
+    }
+
+    function calculate() {
+      if (!currentExpr) return;
+      try {
+        const res = evalMath(currentExpr);
+        if (!isFinite(res) || isNaN(res)) throw new Error('Invalid');
+        const cleanRes = Number(res.toFixed(10)).toString();
+        exprDisplay.textContent = currentExpr + ' =';
+        mainDisplay.textContent = cleanRes;
+        addHistory(currentExpr, cleanRes);
+        currentExpr = cleanRes;
+      } catch (e) {
+        mainDisplay.textContent = 'Hata';
+        currentExpr = '';
+      }
+    }
+
+    function addHistory(expr, res) {
+      history.unshift({ expr, res });
+      renderHistory();
+    }
+
+    function clearHistory() {
+      history = [];
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('histList');
+      if (history.length === 0) {
+        list.innerHTML = '<div style="color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px;">Henüz işlem yapılmadı</div>';
+        return;
+      }
+      list.innerHTML = history.map(item => `
+        <div class="hist-item" onclick="useHistory('${item.res}')">
+          <div class="hist-expr">${item.expr}</div>
+          <div class="hist-res">= ${item.res}</div>
+        </div>
+      `).join('');
+    }
+
+    function useHistory(val) {
+      currentExpr += val;
+      mainDisplay.textContent = currentExpr;
+    }
+
+    // Keyboard Support (only when calculator tab is active)
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('view-calc').classList.contains('active')) return;
+      if (/[0-9+\-*/().^]/.test(e.key)) appendVal(e.key);
+      else if (e.key === 'Enter') { e.preventDefault(); calculate(); }
+      else if (e.key === 'Backspace') backspace();
+      else if (e.key === 'Escape') clearAll();
+    });
+
+    // --- Graph Plotter Logic ---
+    let scale = 40; // pixels per unit
+    function setPreset(expr) {
+      document.getElementById('funcInput').value = expr;
+      drawGraph();
+    }
+    function zoomGraph(factor) { scale *= factor; drawGraph(); }
+    function resetZoom() { scale = 40; drawGraph(); }
+
+    function drawGraph() {
+      const canvas = document.getElementById('graphCanvas');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.lineWidth = 1;
+      for (let x = cx % scale; x < w; x += scale) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = cy % scale; y < h; y += scale) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+      // Plot function
+      const raw = document.getElementById('funcInput').value
+        .replace(/\^/g, '**')
+        .replace(/sin/g, 'Math.sin')
+        .replace(/cos/g, 'Math.cos')
+        .replace(/tan/g, 'Math.tan')
+        .replace(/sqrt/g, 'Math.sqrt')
+        .replace(/abs/g, 'Math.abs')
+        .replace(/log/g, 'Math.log10')
+        .replace(/ln/g, 'Math.log');
+
+      try {
+        const fn = Function('x', 'return ' + raw);
+        ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#6366f1';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= w; px += 1.5) {
+          const x = (px - cx) / scale;
+          const y = fn(x);
+          if (isFinite(y) && !isNaN(y)) {
+            const py = cy - y * scale;
+            if (!started) { ctx.moveTo(px, py); started = true; }
+            else ctx.lineTo(px, py);
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      } catch (err) {}
+    }
+
+    // --- Programmer Base Converter ---
+    function convertBase(source) {
+      const decEl = document.getElementById('baseDec');
+      const hexEl = document.getElementById('baseHex');
+      const binEl = document.getElementById('baseBin');
+      const octEl = document.getElementById('baseOct');
+
+      let num = NaN;
+      if (source === 'dec') num = parseInt(decEl.value, 10);
+      if (source === 'hex') num = parseInt(hexEl.value, 16);
+      if (source === 'bin') num = parseInt(binEl.value, 2);
+      if (source === 'oct') num = parseInt(octEl.value, 8);
+
+      if (isNaN(num)) return;
+      if (source !== 'dec') decEl.value = num.toString(10);
+      if (source !== 'hex') hexEl.value = num.toString(16).toUpperCase();
+      if (source !== 'bin') binEl.value = num.toString(2);
+      if (source !== 'oct') octEl.value = num.toString(8);
+    }
+
+    // --- Unit Converter ---
+    const unitData = {
+      length: { Metre: 1, Kilometre: 1000, Santimetre: 0.01, İnç: 0.0254, Fit: 0.3048 },
+      weight: { Kilogram: 1, Gram: 0.001, Ton: 1000, Pound: 0.453592 },
+      temp: { Celsius: 'C', Fahrenheit: 'F', Kelvin: 'K' }
+    };
+
+    function updateUnits() {
+      const cat = document.getElementById('unitCat').value;
+      const keys = Object.keys(unitData[cat]);
+      const fromEl = document.getElementById('unitFrom');
+      const toEl = document.getElementById('unitTo');
+      fromEl.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+      toEl.innerHTML = keys.map((k, i) => `<option value="${k}" ${i===1?'selected':''}>${k}</option>`).join('');
+      calcUnit();
+    }
+
+    function calcUnit() {
+      const cat = document.getElementById('unitCat').value;
+      const val = parseFloat(document.getElementById('unitVal').value);
+      const from = document.getElementById('unitFrom').value;
+      const to = document.getElementById('unitTo').value;
+      const resEl = document.getElementById('unitResult');
+      if (isNaN(val)) { resEl.value = ''; return; }
+
+      if (cat === 'temp') {
+        let c = val;
+        if (from === 'Fahrenheit') c = (val - 32) * 5 / 9;
+        if (from === 'Kelvin') c = val - 273.15;
+        let out = c;
+        if (to === 'Fahrenheit') out = (c * 9 / 5) + 32;
+        if (to === 'Kelvin') out = c + 273.15;
+        resEl.value = Number(out.toFixed(4)) + ' ' + to;
+      } else {
+        const meters = val * unitData[cat][from];
+        const out = meters / unitData[cat][to];
+        resEl.value = Number(out.toFixed(6)) + ' ' + to;
+      }
+    }
+
+    updateUnits();
+  </script>
+</body>
+</html>
